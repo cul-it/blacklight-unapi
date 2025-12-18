@@ -9,24 +9,24 @@ module BlacklightUnapi::ControllerExtension
 
   def unapi
     @export_formats = blacklight_config.unapi
-    @format = params[:format]
+    requested_format = params[:format]
+    format_key = requested_format&.to_sym
 
     if params[:id]
       @response, @document = search_service.fetch params[:id]
       @export_formats = @document.export_formats
     end
-	 	
-    if params[:format]
-      respond_to do |format|
-        format.all do
-          if @document.will_export_as @format
-            send_data @document.export_as(@format), type: @document.export_formats[@format][:content_type], disposition: 'inline'
-          end
-        end
+
+    if requested_format && @document
+      export_config = @export_formats[format_key] || @export_formats[requested_format]
+      if export_config && @document.exports_as?(format_key || requested_format)
+        send_data @document.export_as(format_key || requested_format), type: export_config[:content_type], disposition: 'inline'
+      else
+        head :not_acceptable
       end
     else
-      render template: 'catalog/formats.xml'
-    end 	
+      render 'catalog/formats', formats: [:xml]
+    end
   end
 
 end
