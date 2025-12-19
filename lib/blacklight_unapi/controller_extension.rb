@@ -7,6 +7,15 @@ module BlacklightUnapi::ControllerExtension
     helper BlacklightUnapiHelper
   end
 
+  # ============================================================================
+  # Allows for Zotero Chrome/Firefox Connector to communicate with Zotero App
+  # in the Catalog. Example URL to use with connection:
+  # https://catalog.library.cornell.edu/catalog/2949228
+  #
+  # Connector => https://www.zotero.org/download/connectors
+  # App => https://www.zotero.org/download/
+  # https://www.zotero.org/support/dev/exposing_metadata
+  # ----------------------------------------------------------------------------
   def unapi
     @export_formats = blacklight_config.unapi
     requested_format = params[:format]
@@ -28,5 +37,4 @@ module BlacklightUnapi::ControllerExtension
       render 'catalog/formats', formats: [:xml]
     end
   end
-
 end
